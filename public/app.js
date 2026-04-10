@@ -1,5 +1,6 @@
 let mode = 'login';
 let token = localStorage.getItem('token') || '';
+let selectedPaidPlanId = 'pro';
 
 const authForm = document.getElementById('authForm');
 const authMessage = document.getElementById('authMessage');
@@ -50,6 +51,18 @@ function renderDashboard(data) {
   document.getElementById('questionsValue').textContent = data.totals.total_questions || 0;
   document.getElementById('cacheValue').textContent = data.totals.cached_answers || 0;
   planBadge.textContent = `Plano: ${data.user.plan}`;
+}
+
+async function loadPlans() {
+  const data = await apiFetch('/plans');
+  const plans = data.plans || [];
+  const proPlan = plans.find((p) => p.priceCents > 0);
+  if (proPlan) {
+    selectedPaidPlanId = proPlan.id;
+    document.getElementById('proPlanName').textContent = proPlan.name;
+    document.getElementById('proPlanPrice').textContent = `R$ ${(proPlan.priceCents / 100).toFixed(2).replace('.', ',')}`;
+    document.getElementById('proPlanCredits').textContent = `${proPlan.credits} créditos por compra`;
+  }
 }
 
 async function loadDashboard() {
@@ -132,12 +145,18 @@ document.getElementById('refreshHistory').addEventListener('click', async () => 
 
 document.getElementById('buyProBtn').addEventListener('click', async () => {
   try {
-    const data = await apiFetch('/billing/checkout', { method: 'POST' });
+    const data = await apiFetch('/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ planId: selectedPaidPlanId }),
+    });
     window.location.href = data.checkoutUrl;
   } catch (error) {
     alert(error.message);
   }
 });
+
+loadPlans().catch(() => null);
 
 if (token) {
   setAuthState(true);

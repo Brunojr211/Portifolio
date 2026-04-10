@@ -1,13 +1,27 @@
 const crypto = require('crypto');
-const { stripeWebhookSecret } = require('../config/env');
+const { stripeWebhookSecret, proPlanName } = require('../config/env');
 const { findUserById } = require('../models/userModel');
-const { createCheckoutSession, applySuccessfulPayment } = require('../services/stripeService');
+const {
+  createCheckoutSession,
+  applySuccessfulPayment,
+  getBillingStatus,
+} = require('../services/stripeService');
 
 async function createCheckoutController(req, res, next) {
   try {
     const user = findUserById(req.user.id);
-    const session = await createCheckoutSession(user);
+    const planId = req.body?.planId || proPlanName;
+    const session = await createCheckoutSession(user, planId);
     res.status(200).json(session);
+  } catch (error) {
+    next(error);
+  }
+}
+
+function getBillingStatusController(req, res, next) {
+  try {
+    const data = getBillingStatus(req.user.id);
+    res.status(200).json(data);
   } catch (error) {
     next(error);
   }
@@ -23,6 +37,8 @@ function verifyStripeSignature(rawBody, signatureHeader) {
       return [k, v];
     })
   );
+
+  if (!parts.t || !parts.v1) return false;
 
   const signedPayload = `${parts.t}.${rawBody}`;
   const expected = crypto
@@ -56,5 +72,6 @@ function stripeWebhookController(req, res, next) {
 
 module.exports = {
   createCheckoutController,
+  getBillingStatusController,
   stripeWebhookController,
 };

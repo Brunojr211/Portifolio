@@ -6,8 +6,9 @@ const {
   proPlanCredits,
   proPlanName,
 } = require('../config/env');
-const { updateStripeCustomerId, activateProPlan } = require('../models/userModel');
+const { updateStripeCustomerId, activateProPlan, findUserById } = require('../models/userModel');
 const { createPendingPayment, markPaymentAsPaid } = require('../models/paymentModel');
+const { getPlanById } = require('./planService');
 
 const stripeApi = axios.create({
   baseURL: 'https://api.stripe.com/v1',
@@ -41,8 +42,15 @@ async function ensureStripeCustomer(user) {
   return data.id;
 }
 
-async function createCheckoutSession(user) {
+async function createCheckoutSession(user, planId = proPlanName) {
   assertStripeConfig();
+  const plan = getPlanById(planId);
+
+  if (!plan || plan.priceCents <= 0) {
+    const err = new Error('Plano inválido para checkout.');
+    err.status = 400;
+    throw err;
+  }
 
   const customerId = await ensureStripeCustomer(user);
   const body = toFormBody({
@@ -53,7 +61,7 @@ async function createCheckoutSession(user) {
     'line_items[0][price]': stripePriceId,
     'line_items[0][quantity]': '1',
     'metadata[userId]': String(user.id),
-    'metadata[plan]': proPlanName,
+    'metadata[plan]': plan.id,
   });
 
   const { data } = await stripeApi.post('/checkout/sessions', body);
@@ -67,9 +75,13 @@ async function createCheckoutSession(user) {
 
 function applySuccessfulPayment(session) {
   const userId = Number(session?.metadata?.userId);
-  if (!userId) return;
+  const planId = session?.metadata?.plan || proPlanName;
+  const plan = getPlanById(planId);
 
-  activateProPlan(userId, proPlanCredits, proPlanName);
+  if (!userId || !plan) return;
+
+  const creditsToAdd = plan.id === proPlanName ? proPlanCredits : plan.credits;
+  activateProPlan(userId, creditsToAdd, plan.id);
   markPaymentAsPaid({
     stripeSessionId: session.id,
     paymentIntent: session.payment_intent || null,
@@ -78,7 +90,17 @@ function applySuccessfulPayment(session) {
   });
 }
 
+function getBillingStatus(userId) {
+  const user = findUserById(userId);
+  return {
+    plan: user.plan,
+    credits: user.credits,
+    stripeCustomerId: user.stripe_customer_id || null,
+  };
+}
+
 module.exports = {
   createCheckoutSession,
   applySuccessfulPayment,
+  getBillingStatus,
 };

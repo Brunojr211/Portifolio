@@ -11,6 +11,7 @@ const questionRoutes = require('./routes/questionRoutes');
 const historyRoutes = require('./routes/historyRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const billingRoutes = require('./routes/billingRoutes');
+const planRoutes = require('./routes/planRoutes');
 const { stripeWebhookController } = require('./controllers/billingController');
 const errorMiddleware = require('./middlewares/errorMiddleware');
 
@@ -34,6 +35,7 @@ app.use('/question', questionRoutes);
 app.use('/history', historyRoutes);
 app.use('/dashboard', dashboardRoutes);
 app.use('/billing', billingRoutes);
+app.use('/plans', planRoutes);
 
 app.get('/', (req, res) => {
   res.sendFile(path.join(__dirname, '../public/index.html'));
