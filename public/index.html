@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ENEM Mentor IA</title>
+    <link rel="stylesheet" href="/public/styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div>
+        <h1>ENEM Mentor IA</h1>
+        <p>Resolva questões com explicação didática e áudio em segundos.</p>
+      </div>
+      <span class="badge" id="planBadge">Plano: visitante</span>
+    </header>
+
+    <main class="layout">
+      <section class="panel" id="authPanel">
+        <h2>Entrar / Criar conta</h2>
+        <div class="tabs">
+          <button id="btnLoginTab" class="active">Login</button>
+          <button id="btnRegisterTab">Registro</button>
+        </div>
+        <form id="authForm">
+          <input type="text" id="name" placeholder="Nome" />
+          <input type="email" id="email" placeholder="E-mail" required />
+          <input type="password" id="password" placeholder="Senha" required />
+          <button type="submit" id="authSubmit">Entrar</button>
+        </form>
+        <p id="authMessage"></p>
+      </section>
+
+      <section class="panel hidden" id="dashboardPanel">
+        <h2>Dashboard do aluno</h2>
+        <div class="cards">
+          <article class="card"><span>Créditos</span><strong id="creditsValue">0</strong></article>
+          <article class="card"><span>Questões enviadas</span><strong id="questionsValue">0</strong></article>
+          <article class="card"><span>Respostas via cache</span><strong id="cacheValue">0</strong></article>
+        </div>
+
+        <div class="pricing">
+          <article class="price-card">
+            <h3>Plano Gratuito</h3>
+            <p>Ideal para começar</p>
+            <ul>
+              <li>Créditos limitados</li>
+              <li>Histórico básico</li>
+            </ul>
+          </article>
+          <article class="price-card pro">
+            <h3>Plano Pago (Pro)</h3>
+            <p>Mais créditos e continuidade</p>
+            <ul>
+              <li>Recarga de créditos no pagamento</li>
+              <li>Uso intensivo para simulados</li>
+            </ul>
+            <button id="buyProBtn">Assinar com Stripe</button>
+          </article>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="uploadPanel">
+        <h2>Enviar questão</h2>
+        <form id="uploadForm">
+          <input type="file" id="imageInput" accept="image/*" required />
+          <button type="submit">Analisar com IA</button>
+        </form>
+
+        <div id="result" class="hidden">
+          <img id="preview" alt="Questão enviada" />
+          <h3>Texto da questão</h3>
+          <p id="questionText"></p>
+          <h3>Resposta didática</h3>
+          <p id="answerText"></p>
+          <audio id="audioPlayer" controls class="hidden"></audio>
+        </div>
+      </section>
+
+      <section class="panel hidden" id="historyPanel">
+        <div class="row">
+          <h2>Histórico</h2>
+          <button id="refreshHistory">Atualizar</button>
+        </div>
+        <ul id="historyList"></ul>
+      </section>
+    </main>
+
+    <script src="/public/app.js"></script>
+  </body>
+</html>
